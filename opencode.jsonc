@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ns2mcp": {
+        "type": "remote",
+        "url": "http://192.168.0.216:9021/mcp",
+        "headers": {
+          "X-Api-Token": "{env:NS2MCP_API_TOKEN}"
+        },
+        "oauth": false,
+        "protocol": "legacy",
+        "codemode": false
+      }
+    }
+  }
+}

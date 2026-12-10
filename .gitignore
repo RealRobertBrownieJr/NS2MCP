@@ -1,0 +1,10 @@
+build/
+build-plugin/
+*.o
+*.elf
+*.nacp
+*.lst
+*.map
+*.nso
+build.log
+!ns2mcp.nro

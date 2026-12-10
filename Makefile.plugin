@@ -1,0 +1,53 @@
+#---------------------------------------------------------------------------------
+# NS2 MCP headless kaiHEN plugin (background file server + MCP endpoint)
+#
+#   Install: put ns2mcp_plugin.nso in /kaihen/plugins/
+#   Build:   make -f Makefile.plugin
+#
+# Based on the devkit's examples/plugin-echo recipe. Builds every source/*.c
+# except main.c (the NRO UI), plus plugin/plugin_main.c.
+#---------------------------------------------------------------------------------
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment")
+endif
+
+TARGET := ns2mcp_plugin
+BUILD  := build-plugin
+PREFIX := $(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-
+
+include $(DEVKITPRO)/libounce/switch2_cpu.mk
+ARCH := $(SWITCH2_CPU) -mtp=soft -fPIE
+
+CFLAGS := $(ARCH) -std=gnu11 -O2 -Wall -Wextra -ffunction-sections -fdata-sections \
+    -D__SWITCH__ -D__SWITCH2__ \
+    -I$(DEVKITPRO)/portlibs/switch2/include -I$(DEVKITPRO)/libounce/include \
+    -Isource
+LDFLAGS := $(ARCH) -specs=$(DEVKITPRO)/libounce/switch.specs -Wl,--gc-sections
+LIBS := -L$(DEVKITPRO)/portlibs/switch2/lib -L$(DEVKITPRO)/libounce/lib \
+    -lkaihen_plugin -lounce_core
+
+SRCS := $(filter-out source/main.c,$(wildcard source/*.c)) plugin/plugin_main.c
+OBJS := $(patsubst %.c,$(BUILD)/%.o,$(SRCS))
+
+all: $(TARGET).nso
+
+$(BUILD):
+	mkdir -p $@
+
+$(BUILD)/%.o: %.c | $(BUILD)
+	@mkdir -p $(dir $@)
+	@echo $(notdir $<)
+	$(PREFIX)gcc $(CFLAGS) -c $< -o $@
+
+$(BUILD)/$(TARGET).elf: $(OBJS)
+	@echo linking $(notdir $@)
+	$(PREFIX)gcc $(LDFLAGS) $^ $(LIBS) -o $@
+
+$(TARGET).nso: $(BUILD)/$(TARGET).elf
+	@echo built ... $@
+	$(DEVKITPRO)/tools/bin/elf2nso $< $@
+
+clean:
+	rm -rf $(BUILD) $(TARGET).nso
+
+.PHONY: all clean
