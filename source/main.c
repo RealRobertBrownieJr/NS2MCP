@@ -79,20 +79,22 @@ static void status_text(char* out, size_t cap) {
 
     char name[64];
     snprintf(name, sizeof name, "%s", p.name);
-    if (strlen(name) > 28) { name[25] = '.'; name[26] = '.'; name[27] = '.'; name[28] = '\0'; }
+    if (strlen(name) > 22) { name[19] = '.'; name[20] = '.'; name[21] = '.'; name[22] = '\0'; }
+
+    /* direction: green "TO CONSOLE" for a write, "FROM CONSOLE" for a read */
+    const char* dir = p.upload ? "\x1b[32;1m  TO CONSOLE  " : "\x1b[32;1m  FROM CONSOLE";
 
     if (p.finished) {
-        snprintf(out, cap, "%s  %s " C_WHITE "%-28s" "%s 100%% " C_DIM "[%s]%s",
-                 p.failed ? "\x1b[31;1m" : "\x1b[32;1m",
-                 p.upload ? "<<" : ">>", name,
+        snprintf(out, cap, "%s " C_WHITE "%-22s" "%s 100%% " C_DIM "[%s]%s",
+                 dir, name,
                  p.failed ? "\x1b[31;1m" : "\x1b[32;1m", bar,
                  p.failed ? "  failed" : "  done");
         return;
     }
 
     snprintf(out, cap,
-             C_RED "  %s " C_WHITE "%-28s" C_RED " %3d%% " C_DIM "[%s] %llu.%01llu MB/s" C_OFF,
-             p.upload ? "<<" : ">>", name, pct, bar,
+             "%s " C_WHITE "%-22s" C_RED " %3d%% " C_DIM "[%s] %llu.%01llu MB/s" C_OFF,
+             dir, name, pct, bar,
              (unsigned long long)(speed / 1048576),
              (unsigned long long)((speed / 104857) % 10));
 }
@@ -128,7 +130,8 @@ static void draw_frame(void) {
     printf("\n");
     printf("%s\n", status);
     printf(C_DIM "  ---------------------------------------------------------------------------" C_OFF "\n");
-    printf(C_DIM "  [ + ] exit    [ Y ] refresh address" C_OFF "\n");
+    printf(C_DIM "  [ + ] exit    [ Y ] refresh   [ X ] system NAND write: %s" C_OFF "\n",
+           g_config.allow_sys_write ? "\x1b[32;1mON" : "\x1b[31;1mOFF\x1b[37m");
     printf("\n");
 
     const int rows = g_console ? g_console->consoleHeight : 45;
@@ -200,6 +203,12 @@ int main(int argc, char** argv) {
             break;
         if (k & HidNpadButton_Y) {
             server_refresh_ip();
+            fill_conn();
+        }
+        if (k & HidNpadButton_X) {
+            g_config.allow_sys_write = !g_config.allow_sys_write;
+            config_save(&g_config);
+            logmsg("[set] system NAND write %s", g_config.allow_sys_write ? "ON (sys: rw)" : "OFF (sys: ro)");
             fill_conn();
         }
 
