@@ -19,7 +19,7 @@
 #define C_OFF    "\x1b[0m"
 #define C_CLR    "\x1b[2J\x1b[H"
 
-#define HEAD_ROWS 14      /* header lines; the log takes the rest */
+#define HEAD_ROWS 16      /* header lines; the log takes the rest */
 #define STATUS_ROW 7
 #define BAR_CELLS 18
 
@@ -129,6 +129,9 @@ static void draw_frame(void) {
     printf("%s\n", g_conn);
     printf("\n");
     printf("%s\n", status);
+    printf("\n");
+    if (g_config.allow_sys_write)
+        printf("\x1b[31;1m  ! sysNAND write ON: a bad sysNAND write can brick the console, be careful\x1b[0m\n");
     printf(C_DIM "  ---------------------------------------------------------------------------" C_OFF "\n");
     printf(C_DIM "  [ + ] exit    [ Y ] refresh   [ X ] system NAND write: %s" C_OFF "\n",
            g_config.allow_sys_write ? "\x1b[32;1mON" : "\x1b[31;1mOFF\x1b[37m");
