@@ -4,8 +4,37 @@ A file server and MCP (Model Context Protocol) host for the **Switch 2**, runnin
 **kaiHEN** (Seedsow FS-KaiHEN). One NRO: start it on the console, then drive the
 SD card, NAND and save data from an AI agent or a browser.
 
-Built for the workflow of copying files to and from a modded console without
-ssh, FTP clients or reinstalling anything on the console itself.
+Built for moving files to and from a modded console without ssh, FTP clients or
+reinstalling anything on the console itself.
+
+## Pair an AI agent to the console
+
+This is the point of the thing. Point an MCP-capable agent (Claude, Codex,
+opencode, or anything else that speaks MCP over HTTP) at the console once, and
+from then on you can just *ask* instead of tapping through menus or running an
+FTP client.
+
+With the token and URL in its config, an agent can:
+
+- Copy builds, mods, ROMs or NSP-style dumps to and from the card, resuming big
+  transfers instead of restarting them.
+- Tidy the card: list a folder, move files into place, delete the junk.
+- Browse and mount a title's save data, then inspect or back it up.
+- List installed titles and launch one by id.
+- Take a screenshot and actually look at what the console is showing, so it can
+  tell you where a mod or a transfer went wrong.
+- Read the console's own logs on the card and reason about them.
+
+Example asks that work once paired:
+
+- "List `/nx2-flow/games` and tell me the sizes."
+- "Copy `nx2-flow.nro` from my Downloads to `/switch/nx2-flow/` and verify the
+  SHA-256 matches."
+- "Pull the save for that title to my PC and zip it."
+- "Screenshot the console — is it sitting on an error?"
+
+The agent has exactly the same reach as the tools below, so treat the token
+like a password, and don't pair with `allow_sys_write=1` unless you mean it.
 
 ## How it runs: foreground only
 
