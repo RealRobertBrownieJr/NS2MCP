@@ -10,7 +10,7 @@ agent can call tools directly.
 ## Status
 
 - Foreground NRO. Server runs while the app is open and exits when you press `+`.
-- Dark screen with Nintendo-red accents: logo, connection banner, and a live transfer line naming the file, a progress bar, percent and MB/s, flagged green as `TO CONSOLE` or `FROM CONSOLE`. The banner turns green with the client's address while someone is connected and lingers 30 s after the last request.
+- Dark background with red accents: new logo, connection banner, and a live transfer line naming the file, a progress bar, percent and MB/s, flagged green as `TO CONSOLE` or `FROM CONSOLE`. The banner turns green with the client's address while someone is connected and lingers 30 s after the last request.
 - **System NAND write on screen:** `X` toggles it, shows `ON`/`OFF` in the key line and the `sys` field of the banner, and saves it to the config at once. While it is on, a red line under the status warns that a bad sysNAND write can brick the console.
 - **Keepalive:** auto-sleep is held off while the server runs, so a long transfer isn't cut by the console sleeping. `keepalive=0` turns it off.
 - File tools on **SD**, **user NAND** (`nand:`), **system NAND** (`sys:`), and
