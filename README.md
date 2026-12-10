@@ -4,9 +4,7 @@ File server + MCP (Model Context Protocol) agent host for **Switch 2** running
 **kaiHEN** (Seedsow FS-KaiHEN). One NRO. Start it, connect an AI agent or a
 browser, move files.
 
-Mirrors the on-console helper model of PS5Upload, but speaks MCP natively so an
-agent can call tools directly.
-
+speaks MCP natively so an agent can call tools directly and make changes to the system.
 ## Status
 
 - Foreground NRO. Server runs while the app is open and exits when you press `+`.
@@ -37,7 +35,7 @@ is tagged `TO CONSOLE` (a write to the card) or `FROM CONSOLE` (a read off it).
 ## System NAND safety
 
 `sys:` is the console's system partition. Writing to it is how you make real
-changes to the system — and how you brick a console.
+changes to the system but also how you brick a console, please be careful with this option.
 
 - Off by default. `X` turns it on, and so does `allow_sys_write=1`.
 - Only `PUT`, `fs_write`, `fs_move`, `fs_remove` and `fs_mkdir` can touch `sys:`.
@@ -48,7 +46,7 @@ changes to the system — and how you brick a console.
 
 ## Install
 
-1. Build `ns2mcp.nro` (see **Build**).
+1. Build `ns2mcp.nro` (see **Build**) or download from releases.
 2. Copy it to the SD card, e.g. `sdmc:/switch/ns2mcp.nro`.
 3. Launch it from hbmenu under kaiHEN.
 4. Read the on-screen banner: it shows the IP, port, and token.
