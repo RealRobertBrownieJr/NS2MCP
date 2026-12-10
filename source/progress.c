@@ -37,20 +37,24 @@ void progress_add(uint64_t n) {
 }
 
 void progress_end(bool ok) {
-    (void)ok;
     lock();
     g_p.active = false;
+    g_p.finished = true;
+    g_p.failed = !ok;
+    if (ok && g_p.total && g_p.done < g_p.total) g_p.done = g_p.total;
+    g_p.until = svcGetSystemTick() + 19200000ULL * 4;  /* 4 s */
     unlock();
 }
 
 bool progress_get(Progress* out) {
-    bool active;
+    bool shown;
     if (!g_lock_ready) return false;
     lock();
-    active = g_p.active;
-    if (active) *out = g_p;
+    if (g_p.finished && svcGetSystemTick() > g_p.until) g_p.finished = false;
+    shown = g_p.active || g_p.finished;
+    if (shown) *out = g_p;
     unlock();
-    return active;
+    return shown;
 }
 
 uint64_t progress_speed(const Progress* p) {

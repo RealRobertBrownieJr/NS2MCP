@@ -28,9 +28,10 @@ static Thread g_thread;
 static bool  g_started = false;
 static unsigned char g_stack[0x80000] __attribute__((aligned(0x1000)));
 
-/* who is being served right now (written by the worker thread only) */
+/* who is being served right now, and who was last (worker thread writes) */
 static char g_peer[64] = "";
 static volatile bool g_peer_on = false;
+static volatile uint64_t g_peer_until = 0;   /* keep the banner for a while */
 
 /* --------------------------------------------------------------------------- */
 /* small helpers                                                               */
@@ -750,13 +751,14 @@ void server_stop(void) {
 
 void server_note_client(const char* ip, int port) {
     snprintf(g_peer, sizeof g_peer, "%s:%d", ip, port);
+    g_peer_until = svcGetSystemTick() + 19200000ULL * 30;  /* shown 30 s after the last request */
     g_peer_on = true;
 }
 
 void server_clear_client(void) { g_peer_on = false; }
 
 bool server_client(char* out, size_t cap) {
-    if (!g_peer_on) return false;
+    if (!g_peer_on && svcGetSystemTick() > g_peer_until) return false;
     snprintf(out, cap, "%s", g_peer);
     return true;
 }

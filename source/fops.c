@@ -1,4 +1,5 @@
 #include "fops.h"
+#include "progress.h"
 
 #include <switch.h>
 
@@ -126,7 +127,16 @@ void fops_read(const char* canon, long long offset, size_t len, SB* out) {
         return;
     }
     fseek(f, (long)offset, SEEK_SET);
-    size_t rd = fread(buf, 1, len, f);
+    progress_begin(false, canon, (uint64_t)len);
+    size_t rd = 0;
+    while (rd < len) {
+        const size_t step = len - rd > 262144 ? 262144 : len - rd;
+        const size_t r = fread(buf + rd, 1, step, f);
+        if (!r) break;
+        rd += r;
+        progress_add(r);
+    }
+    progress_end(rd == len);
     fclose(f);
 
     char* b64 = (char*)malloc(b64_encoded_size(rd));
@@ -183,7 +193,16 @@ void fops_write(const char* canon, const char* b64, bool append, long long offse
     if (!append && offset >= 0) {
         fseek(f, (long)offset, SEEK_SET);
     }
-    size_t wr = fwrite(data, 1, (size_t)n, f);
+    progress_begin(true, canon, (uint64_t)n + (append && offset > 0 ? (uint64_t)offset : 0));
+    size_t wr = 0;
+    while (wr < (size_t)n) {
+        const size_t step = (size_t)n - wr > 262144 ? 262144 : (size_t)n - wr;
+        const size_t w = fwrite(data + wr, 1, step, f);
+        if (!w) break;
+        wr += w;
+        progress_add(w);
+    }
+    progress_end(wr == (size_t)n);
     fflush(f);
     fclose(f);
     free(data);

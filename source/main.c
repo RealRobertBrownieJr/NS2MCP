@@ -21,7 +21,7 @@
 
 #define HEAD_ROWS 14      /* header lines; the log takes the rest */
 #define STATUS_ROW 7
-#define BAR_CELLS 24
+#define BAR_CELLS 18
 
 /* 5x5 block letters, one glyph per letter: N S 2 M C P */
 #define GLYPHS 6
@@ -70,18 +70,28 @@ static void status_text(char* out, size_t cap) {
     uint64_t speed = progress_speed(&p);
     int filled = pct * BAR_CELLS / 100;
     if (filled > BAR_CELLS) filled = BAR_CELLS;
+    if (filled < 0) filled = 0;
 
     char bar[BAR_CELLS + 1];
     memset(bar, '-', BAR_CELLS);
     bar[BAR_CELLS] = '\0';
     for (int i = 0; i < filled; i++) bar[i] = '#';
 
-    char name[72];
+    char name[64];
     snprintf(name, sizeof name, "%s", p.name);
-    if (strlen(name) > 40) { name[37] = '.'; name[38] = '.'; name[39] = '.'; name[40] = '\0'; }
+    if (strlen(name) > 28) { name[25] = '.'; name[26] = '.'; name[27] = '.'; name[28] = '\0'; }
+
+    if (p.finished) {
+        snprintf(out, cap, "%s  %s " C_WHITE "%-28s" "%s 100%% " C_DIM "[%s]%s",
+                 p.failed ? "\x1b[31;1m" : "\x1b[32;1m",
+                 p.upload ? "<<" : ">>", name,
+                 p.failed ? "\x1b[31;1m" : "\x1b[32;1m", bar,
+                 p.failed ? "  failed" : "  done");
+        return;
+    }
 
     snprintf(out, cap,
-             C_RED "  %s " C_WHITE "%-40s" C_RED " %3d%% " C_DIM "[%s] %llu.%01llu MB/s" C_OFF,
+             C_RED "  %s " C_WHITE "%-28s" C_RED " %3d%% " C_DIM "[%s] %llu.%01llu MB/s" C_OFF,
              p.upload ? "<<" : ">>", name, pct, bar,
              (unsigned long long)(speed / 1048576),
              (unsigned long long)((speed / 104857) % 10));
@@ -122,13 +132,15 @@ static void draw_frame(void) {
     printf("\n");
 
     const int rows = g_console ? g_console->consoleHeight : 45;
-    int want = rows - HEAD_ROWS;
+    int want = rows - HEAD_ROWS - 2;   /* spare lines so the last newline can't scroll the header away */
     if (want < 0) want = 0;
     if (want > 40) want = 40;
     const size_t got = log_tail(hist, (size_t)want);
     const size_t first = got > (size_t)want ? got - (size_t)want : 0;
-    for (size_t i = first; i < got; i++)
-        printf(C_DIM "%s" C_OFF "\n", hist + i * 200);
+    for (size_t i = first; i < got; i++) {
+        if (i + 1 < got) printf(C_DIM "%s" C_OFF "\n", hist + i * 200);
+        else printf(C_DIM "%s" C_OFF, hist + i * 200);
+    }
 
     consoleUpdate(NULL);
     mutexUnlock(&g_draw_mutex);
