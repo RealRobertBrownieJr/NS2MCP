@@ -21,6 +21,31 @@ agent can call tools directly.
 - Verbose console log shows every HTTP request and every MCP tool call live.
 - Token-gated (token generated on first run and written to config).
 
+## Controls
+
+The whole app is driven from the console; there is nothing to configure first.
+
+| Key | Does |
+|-----|------|
+| `+` | close the server and exit |
+| `Y` | re-read the Wi-Fi address and redraw the banner |
+| `X` | toggle writing to the **system NAND** on/off (saved to the config at once) |
+
+The status line names the file being moved, shows a bar, percent and MB/s, and
+is tagged `TO CONSOLE` (a write to the card) or `FROM CONSOLE` (a read off it).
+
+## System NAND safety
+
+`sys:` is the console's system partition. Writing to it is how you make real
+changes to the system — and how you brick a console.
+
+- Off by default. `X` turns it on, and so does `allow_sys_write=1`.
+- Only `PUT`, `fs_write`, `fs_move`, `fs_remove` and `fs_mkdir` can touch `sys:`.
+  Everything else is unaffected.
+- While it is on, a red line under the status says so.
+- Do not pull the power or close the app mid-write. Put files in place whole
+  rather than replacing system files piecemeal, and keep a NAND backup.
+
 ## Install
 
 1. Build `ns2mcp.nro` (see **Build**).
